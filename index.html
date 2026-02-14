@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Valensia</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  font-family:Georgia, serif;
+  background:#f6e6d3;
+}
+
+/* Background cinematic */
+.bg{
+  position:fixed;
+  inset:0;
+  background:
+  radial-gradient(circle at 30% 40%, rgba(255,182,193,0.4), transparent 40%),
+  radial-gradient(circle at 70% 60%, rgba(255,228,196,0.4), transparent 45%),
+  linear-gradient(to bottom,#fff5ea,#f6e6d3);
+  z-index:-3;
+  animation:zoom 25s ease-in-out infinite alternate;
+}
+@keyframes zoom{
+  from{transform:scale(1);}
+  to{transform:scale(1.05);}
+}
+
+/* Black bars */
+.bar-top,.bar-bottom{
+  position:fixed;
+  left:0;width:100%;height:60px;background:black;z-index:20;
+}
+.bar-top{top:0;}
+.bar-bottom{bottom:0;}
+
+/* Envelope */
+.envelope{
+  width:340px;height:220px;background:#e8dac8;
+  position:relative;cursor:pointer;
+  box-shadow:0 40px 120px rgba(0,0,0,.2);
+  transition:1.2s;z-index:5;
+}
+.flap{
+  position:absolute;width:100%;height:100%;
+  background:#d6c5b2;
+  clip-path:polygon(0 0,100% 0,50% 65%);
+  transform-origin:top;
+  transition:1.2s;
+}
+.envelope.open .flap{transform:rotateX(180deg);}
+
+/* Paper */
+.paper{
+  position:absolute;
+  width:90%;max-width:750px;height:82vh;
+  background:#fffdf8;
+  padding:60px;
+  box-shadow:0 40px 160px rgba(0,0,0,.25);
+  transform:translateY(200%);
+  transition:2s;
+  overflow:auto;
+  border-radius:8px;
+  z-index:6;
+}
+.paper.show{transform:translateY(0);}
+.paper h2{text-align:center;margin-bottom:10px;}
+.sub{text-align:center;margin-bottom:30px;opacity:.6;}
+.paper p{line-height:1.9;font-size:17px;margin-bottom:22px;}
+
+/* Ending screen */
+.ending{
+  position:fixed;
+  inset:0;
+  background:black;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  opacity:0;
+  pointer-events:none;
+  transition:3s;
+  z-index:50;
+}
+.ending.show{opacity:1;}
+
+.slideshow{
+  position:absolute;
+  width:100%;height:100%;
+}
+.slide{
+  position:absolute;
+  width:100%;height:100%;
+  object-fit:cover;
+  opacity:0;
+  transition:3s;
+}
+.slide.active{opacity:.4;}
+
+.album-logo{
+  width:220px;
+  opacity:0;
+  transition:4s;
+  z-index:60;
+}
+.ending.show .album-logo{opacity:1;}
+
+@media(max-width:600px){
+  .paper{padding:30px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+<div class="bar-top"></div>
+<div class="bar-bottom"></div>
+
+<audio id="bgm" loop>
+  <source src="Aboutyou.mp3" type="audio/mpeg">
+</audio>
+
+<div class="envelope" id="env" onclick="openLetter()">
+  <div class="flap"></div>
+</div>
+
+<div class="paper" id="paper">
+  <h2>To Valensia D Chaiyanti</h2>
+  <div class="sub">Happy Valentine Day!!</div>
+  <div id="text"></div>
+</div>
+
+<div class="ending" id="ending">
+  <div class="slideshow">
+    <img src="foto1.jpg" class="slide">
+    <img src="foto2.jpg" class="slide">
+    <img src="foto3.jpeg" class="slide">
+  </div>
+
+  <img src="aboutyou-logo.png" class="album-logo">
+
+  <div class="credit-text">
+    Thank You For Being Part of My Story
+  </div>
+</div>
+
+<script>
+
+const paragraphs = [
+`Makasihhh ya udahh mau menjadii temankuuu selamaa iniii. Maaff agaa sedikit nyebelinnn. Hehehee. Maaf udahhh seringg bikinn kauu ngamokkk. Namanya juga anakk anakkk.`,
+
+`Dann, aku mauuu bilang makasihhh samamuuu udah mauu mendengarr keluhh kesahkuuu.`,
+
+`Jujur, Tepat hari ini pada 3 tahun lalu adalah momen paling berkesan dalam hidupku. Walau memang singkat karena dunia kita berbeda, itu sangat berarti bagiku.`,
+
+`Maaf udah buat risih, tapi ini dari hati yang paling dalam. Kau memang bukan yang pertama, namun kau lah yang selama ini membuatku jatuh kedalam rasa yang paling dalam. Maaf lebay, hehe.`,
+
+`Aku ingin mengucapkan selamat hari kasih sayang. Valentine tidak hanya soal siapa suka siapa, namun bisa saja siapa yang mengagumi siapa.`,
+
+`Kau adalah perempuan terkuat yang pernah kutemui.`,
+
+`Semangatt ceweee karirr, Mimpimu menunggumu.`,
+
+`See yaaa!!!`
+];
+
+function openLetter(){
+  document.getElementById("env").classList.add("open");
+
+  const music=document.getElementById("bgm");
+  music.volume=0;
+  music.play().catch(()=>{});
+  let v=0;
+  const fade=setInterval(()=>{
+    if(v<0.6){v+=0.015;music.volume=v;}
+    else clearInterval(fade);
+  },200);
+
+  setTimeout(()=>{
+    document.getElementById("env").style.display="none";
+    document.getElementById("paper").classList.add("show");
+    typeParagraph();
+  },1500);
+}
+
+let pIndex=0,cIndex=0;
+const typingSpeed=40;
+const paragraphDelay=1800;
+
+function typeParagraph(){
+  if(pIndex>=paragraphs.length){
+    setTimeout(startEnding,10000);
+    return;
+  }
+
+  const container=document.getElementById("text");
+  let p=document.createElement("p");
+  container.appendChild(p);
+
+  function typeChar(){
+    if(cIndex<paragraphs[pIndex].length){
+      p.innerHTML+=paragraphs[pIndex][cIndex];
+      cIndex++;
+      setTimeout(typeChar,typingSpeed);
+    }else{
+      pIndex++;cIndex=0;
+      setTimeout(typeParagraph,paragraphDelay);
+    }
+  }
+  typeChar();
+}
+
+function startEnding(){
+  const ending=document.getElementById("ending");
+  ending.classList.add("show");
+
+  /* Musik tetap berjalan — tidak ada fade out dan tidak dipause */
+
+  const slides=document.querySelectorAll(".slide");
+  let index=0;
+  function showSlide(){
+    slides.forEach(s=>s.classList.remove("active"));
+    slides[index].classList.add("active");
+    index=(index+1)%slides.length;
+  }
+  showSlide();
+  setInterval(showSlide,5000);
+}
+
+</script>
+
+</body>
+</html>
